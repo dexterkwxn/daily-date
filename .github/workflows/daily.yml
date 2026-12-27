@@ -1,0 +1,40 @@
+name: Daily date
+
+on:
+  schedule:
+    - cron: '23 4 * * *' # 12:23 PM in Singapore
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/daily.yml']
+
+permissions:
+  contents: write
+
+concurrency: daily-date
+
+jobs:
+  update:
+    if: github.repository == 'dexterkwxn/daily-date' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: Asia/Singapore
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Record the Singapore date once
+        shell: bash
+        run: |
+          today=$(date +%F)
+          printf '%s\n' "$today" > date.txt
+          git add -- date.txt
+          if git diff --cached --quiet -- date.txt; then
+            echo "Already recorded $today"
+            exit 0
+          fi
+          git config user.name 'dexterkwxn'
+          git config user.email '21292048+dexterkwxn@users.noreply.github.com'
+          git commit -m "Automated date update for $today" -- date.txt
+          git push origin HEAD:main
