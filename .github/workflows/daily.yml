@@ -2,7 +2,7 @@ name: Daily date
 
 on:
   schedule:
-    - cron: '23 4 * * *' # 12:23 PM in Singapore
+    - cron: '0 17 * * *' # 17:00 UTC = 1:00 AM the next day in Singapore
   workflow_dispatch:
   push:
     branches: [main]
